@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <title>Certificado NR – {{NOME}}</title>
+    <link rel="stylesheet" href="cert_base.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+
+<body class="nr06">
+    <div class="certificate">
+        <div class="header">
+            <div class="logo">{% if LOGO_URL %}<img src="{{LOGO_URL}}" alt="Logo"
+                    style="max-width:100%;max-height:100%" />{% else %}{{LOGO_TXT}}{% endif %}</div>
+            <div>
+                <h1><span class="nr">CERTIFICADO · <span class="nr-label">NR 06</span></span></h1>
+                <div class="meta">{{EMPRESA}} · {{ENDERECO_COMPLETO}}</div>
+            </div>
+        </div>
+
+        <!-- NR06 -->
+        <div class="nr-content nr06">
+            <div class="block">
+                <div class="highlight">
+                    Certificamos que {{NOME}} ({{CARGO}}), CPF {{CPF}}, concluiu com aproveitamento satisfatório o
+                    Treinamento {{TIPO_TREINAMENTO}} do curso sobre uso e guarda de EPI, realizado em {{DATA}}, conforme
+                    exigências da NR 06, com carga horária de 04 horas.
+                </div>
+                <div class="small">Local da realização: {{LOCAL_TREINAMENTO}}</div>
+            </div>
+
+            <div class="fields">
+                <div class="field"><b>Instrutor</b><span>{{INSTRUTOR_NOME}}</span></div>
+                <div class="field"><b>Registro/MTB</b><span>{{INSTRUTOR_REGISTRO}}</span></div>
+                <div class="field"><b>Carga horária</b><span>04h</span></div>
+                <div class="field"><b>Tipo</b><span>{{TIPO_TREINAMENTO}}</span></div>
+            </div>
+
+            <div class="block programa prog-nr06">
+                <h3>Conteúdo Programático</h3>
+                <ul>
+                    <li>Informações sobre o uso correto de EPIs – 01h00min</li>
+                    <li>Riscos inerentes à função de operador de máquina – 01h00min</li>
+                    <li>Equipamentos de Proteção Individual – 01h00min</li>
+                    <li>Prevenção ao acidente do trabalho – 01h00min</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- NR12 -->
+        <div class="nr-content nr12">
+            <div class="block">
+                <div class="highlight">
+                    {{NOME}} ({{CARGO}}), CPF {{CPF}}, participou do Treinamento {{TIPO_TREINAMENTO}} referente à NR 12
+                    – Segurança no Trabalho em Máquinas e Equipamentos (lixadeira, parafusadeira e furadeira de
+                    impacto), em {{DATA}}, com carga horária de 08 horas, conforme a NR 12.
+                </div>
+                <div class="small">Local da realização: {{LOCAL_TREINAMENTO}}</div>
+            </div>
+
+            <div class="fields">
+                <div class="field"><b>Instrutor</b><span>{{INSTRUTOR_NOME}}</span></div>
+                <div class="field"><b>Registro/MTB</b><span>{{INSTRUTOR_REGISTRO}}</span></div>
+                <div class="field"><b>Carga horária</b><span>08h</span></div>
+                <div class="field"><b>Tipo</b><span>{{TIPO_TREINAMENTO}}</span></div>
+            </div>
+
+            <div class="block programa prog-nr12">
+                <h3>Conteúdo Programático</h3>
+                <ul>
+                    <li>Histórico da regulamentação de segurança sobre os equipamentos</li>
+                    <li>Descrição e funcionamento do equipamento</li>
+                    <li>Riscos na operação e uso de EPIs</li>
+                    <li>Manuseio e operação de lixadeira, parafusadeira e martelete</li>
+                    <li>Medidas e dispositivos de segurança (proteção de partes mecânicas)</li>
+                    <li>Proteção coletiva e individual nas atividades de operação</li>
+                    <li>Exigências mínimas de segurança previstas na NR 6 e NR 10</li>
+                    <li>Segurança no uso de acessórios para equipamentos elétricos</li>
+                    <li>Demonstração prática dos perigos e dispositivos de segurança</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- NR18 -->
+        <div class="nr-content nr18">
+            <div class="block">
+                <div class="highlight">
+                    {{NOME}} ({{CARGO}}), CPF {{CPF}}, participou do Treinamento {{TIPO_TREINAMENTO}} referente à NR
+                    18.14 – Condições e Meio Ambiente de Trabalho na Indústria da Construção, em {{DATA}}, com carga
+                    horária de 06 horas, conforme a NR 18.
+                </div>
+                <div class="small">Local da realização: {{LOCAL_TREINAMENTO}}</div>
+            </div>
+
+            <div class="fields">
+                <div class="field"><b>Instrutor</b><span>{{INSTRUTOR_NOME}}</span></div>
+                <div class="field"><b>Registro/MTB</b><span>{{INSTRUTOR_REGISTRO}}</span></div>
+                <div class="field"><b>Carga horária</b><span>06h</span></div>
+                <div class="field"><b>Tipo</b><span>{{TIPO_TREINAMENTO}}</span></div>
+            </div>
+
+            <div class="block programa prog-nr18">
+                <h3>Conteúdo Programático (NR18.14 – Anexo I)</h3>
+                <ul>
+                    <li>Informações sobre as condições e meio ambiente do trabalho – 01h00min</li>
+                    <li>Riscos inerentes à função – 01h30min</li>
+                    <li>Uso adequado dos EPIs – 01h30min</li>
+                    <li>Informações sobre EPC existentes no PGR (canteiro de obras) – 02h00min</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- NR35 -->
+        <div class="nr-content nr35">
+            <div class="block">
+                <div class="highlight">
+                    Certificamos que {{NOME}} ({{CARGO}}), CPF {{CPF}}, concluiu com aproveitamento o Treinamento
+                    {{TIPO_TREINAMENTO}} em Trabalho em Altura, realizado em {{DATA}}, conforme a NR 35, com carga
+                    horária de 08 horas.
+                </div>
+                <div class="small">Local da realização: {{LOCAL_TREINAMENTO}}</div>
+            </div>
+
+            <div class="fields">
+                <div class="field"><b>Instrutor</b><span>{{INSTRUTOR_NOME}}</span></div>
+                <div class="field"><b>Registro/MTB</b><span>{{INSTRUTOR_REGISTRO}}</span></div>
+                <div class="field"><b>Carga horária</b><span>08h</span></div>
+                <div class="field"><b>Tipo</b><span>{{TIPO_TREINAMENTO}}</span></div>
+            </div>
+
+            <div class="block programa prog-nr35">
+                <h3>Conteúdo Programático</h3>
+                <ul>
+                    <li>Legislação e responsabilidades – 00h30min</li>
+                    <li>Riscos inerentes à função; OS; AR/APR – 01h00min</li>
+                    <li>Prevenção de acidentes e doenças do trabalho – 01h00min</li>
+                    <li>Equipamento de Proteção Coletiva – 01h00min</li>
+                    <li>Equipamentos de Proteção Individual – 01h00min</li>
+                    <li>Permissão de Trabalho (PT) – 00h30min</li>
+                    <li>Noções de pronto atendimento e resgate externo – 01h30min</li>
+                    <li>Técnicas de segurança em altura (ancoragem em pontos fixos) – 01h30min</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="sign">
+            <div class="sig">
+                <div class="line">{{INSTRUTOR_NOME}} · {{INSTRUTOR_TITULO}} · {{INSTRUTOR_REGISTRO}}</div>
+            </div>
+            <div class="sig">
+                <div class="line">{{REPRESENTANTE_EMPRESA}}</div>
+            </div>
+        </div>
+
+        <div class="footer">Emitido por {{EMPRESA}} – {{ENDERECO_COMPLETO}} – {{CIDADE_ESTADO}} · {{DATA_EMISSAO}}</div>
+        <div class="qrcode">{% if QR_SVG %}{{QR_SVG}}{% elif QR_URL %}<img src="{{QR_URL}}" alt="QR">{% endif %}</div>
+        <div class="print-note">Dica: use “Imprimir” &gt; A4 &gt; Margens padrão para PDF.</div>
+    </div>
+
+    <!-- Instruções rápidas: -> trocar a classe do body para nr06|nr12|nr18|nr35 para selecionar o modelo -->
+</body>
+
+</html>

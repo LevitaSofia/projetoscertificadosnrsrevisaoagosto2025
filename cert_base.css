@@ -1,0 +1,71 @@
+/* cert_base.css – estilo simples, leve e imprimível (A4) */
+@page { size: A4; margin: 20mm; }
+:root{
+  --primary:#111; --muted:#555; --border:#ddd; --accent:#000;
+  --font-head: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+}
+*{box-sizing:border-box} html,body{margin:0;padding:0}
+body{
+  font-family: var(--font-head); color:var(--primary); line-height:1.35;
+  background:#fff;
+}
+.certificate{
+  border: 1px solid var(--border); padding:28px; border-radius:10px; background: #fff;
+}
+.header{
+  display:flex; align-items:center; gap:16px; border-bottom:2px solid var(--border); padding-bottom:16px; margin-bottom:18px;
+}
+.logo{ width:84px; height:84px; border:1px dashed var(--border); display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--muted) }
+.header h1{ font-size:26px; letter-spacing:1px; margin:0 }
+.header .nr{ font-weight:700 }
+.meta{ margin-top:6px; color:var(--muted); font-size:12px }
+
+.block{ margin:14px 0 }
+.title{ font-weight:700; text-transform:uppercase; letter-spacing:.5px; }
+.highlight{ font-size:18px; font-weight:700 }
+.small{ font-size:12px; color:var(--muted) }
+
+.fields{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:8px }
+.field{ padding:8px 10px; border:1px solid var(--border); border-radius:8px; }
+.field b{ display:block; font-size:11px; color:var(--muted); margin-bottom:4px }
+.field span{ font-size:14px }
+
+.programa{ border:1px solid var(--border); border-radius:10px; padding:12px; }
+.programa h3{ margin:0 0 8px 0; font-size:14px; text-transform:uppercase; letter-spacing:.6px }
+.programa ul{ margin:0; padding-left:18px; }
+.programa li{ margin:6px 0 }
+
+/* Evitar quebra interna que quebre blocos importantes ao imprimir */
+.certificate, .programa, .sign { page-break-inside: avoid; -webkit-region-break-inside: avoid; }
+
+.sign{ display:flex; gap:24px; margin-top:28px }
+.sig{ flex:1; text-align:center }
+.sig .line{ border-top:1px solid var(--primary); margin-top:46px; padding-top:6px; font-size:12px }
+.footer{ margin-top:18px; font-size:11px; color:var(--muted) }
+
+.print-note{ font-size:11px; color:var(--muted); margin-top:10px }
+@media print{
+  .print-note{ display:none }
+  .certificate{ border:none; }
+}
+
+/* Helpers for unified template: hide all NR sections by default */
+.nr-content{ display:none }
+/* Controle por classe (exibe apenas o NR ativo) */
+.prog-nr06, .prog-nr12, .prog-nr18, .prog-nr35 { display:none }
+body.nr06 .nr06, body.nr06 .prog-nr06 { display:block }
+body.nr12 .nr12, body.nr12 .prog-nr12 { display:block }
+body.nr18 .nr18, body.nr18 .prog-nr18 { display:block }
+body.nr35 .nr35, body.nr35 .prog-nr35 { display:block }
+
+/* Optional QR placeholder */
+.qrcode{ margin-top:12px; display:flex; justify-content:flex-end }
+.qrcode img{ width:84px; height:84px; border:1px solid var(--border); padding:6px }
+
+/* QR sizing e hyphenation */
+.qrcode { margin-top: 10px; width:120px; height:auto }
+.qrcode svg { width:100%; height:auto }
+* { -webkit-hyphens: none; -ms-hyphens: none; hyphens: none }
+
+/* For printable contrast: ensure minimum readable size */
+body, .field span, .highlight { font-size: 11px }
