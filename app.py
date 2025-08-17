@@ -13,6 +13,7 @@ from werkzeug.utils import secure_filename
 import sqlite3
 import mimetypes
 from werkzeug.exceptions import NotFound
+from atualizar_funcionarios_csv import atualizar_funcionarios_csv
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'sua-chave-secreta-aqui'
@@ -1069,402 +1070,433 @@ def atualizar_progresso(treinamento_id):
 
 @app.route('/importar_funcionarios', methods=['POST'])
 def importar_funcionarios():
-    """Rota para importar funcionários em lote"""
+    """Rota para importar funcionários em lote (transacional + backup)."""
+    import shutil
     try:
-        funcionarios_data = [
-            {
-                'nome': 'ANDRE ROBERTO DOS SANTOS',
-                'cpf': '313.673.508-08',
-                'data_nascimento': '12/01/1980',
-                'telefone': '11 94870-7283',
-                'email': 'andrealtatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Técnico de Segurança'
-            },
-            {
-                'nome': 'BRUNO PINHEIRO DE LIMA',
-                'cpf': '401.201.328-93',
-                'data_nascimento': '27/04/1990',
-                'telefone': '11 95273-9404',
-                'email': 'brunoaltatelas@gmail.com',
-                'senha': 'Alta972600#',
-                'funcao': 'Instalador de Telas'
-            },
-            {
-                'nome': 'CAIO VINICIUS PAES DO NASCIMENTO',
-                'cpf': '414.038.588-02',
-                'data_nascimento': '30/05/1991',
-                'telefone': '11 95487-5236',
-                'email': '',
-                'senha': 'Alta972600$',
-                'funcao': 'Instalador de Telas'
-            },
-            {
-                'nome': 'CARLOS ALBERTO DOS SANTOS',
-                'cpf': '288.915.798-90',
-                'data_nascimento': '21/11/1978',
-                'telefone': '16 98865-1612',
-                'email': 'carlosaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Supervisor de Instalação'
-            },
-            {
-                'nome': 'CLEUTON CLEBER VIEIRA ROMANO',
-                'cpf': '270.176.758-00',
-                'data_nascimento': '05/12/1979',
-                'telefone': '19 990058626',
-                'email': 'cleutonaltatelas@gmail.com',
-                'senha': 'Alta972600#',
-                'funcao': 'Instalador de Telas'
-            },
-            {
-                'nome': 'DIOGO PEREIRA CARDOSO',
-                'cpf': '058.224.705-56',
-                'data_nascimento': '30/12/1991',
-                'telefone': '16 98103-7258',
-                'email': 'diogoaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Instalador de Telas'
-            },
-            {
-                'nome': 'EDERSON GONÇALVES VIEIRA DA SILVA',
-                'cpf': '495.685.328-97',
-                'data_nascimento': '10/09/1999',
-                'telefone': '16 99430-4340',
-                'email': 'edersongonsalvesaltatelas@gmail.com',
-                'senha': 'Alta972600',
-                'funcao': 'Auxiliar de Instalação'
-            },
-            {
-                'nome': 'ERDESSON QUIRINO DE LIMA',
-                'cpf': '385.283.058-30',
-                'data_nascimento': '17/10/1988',
-                'telefone': '16 98192-4980',
-                'email': 'erdersonaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Instalador de Telas'
-            },
-            {
-                'nome': 'EVERTON SAMPAIO MELO DA COSTA',
-                'cpf': '258.334.658-00',
-                'data_nascimento': '14/01/1976',
-                'telefone': '11 96917-5480',
-                'email': 'evertonaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Supervisor de Instalação'
-            },
-            {
-                'nome': 'FELIPE ARAUJO DOS SANTOS',
-                'cpf': '101.876.985-46',
-                'data_nascimento': '13/03/2003',
-                'telefone': '16 99292-3212',
-                'email': 'felipealtatelas@gmail.com',
-                'senha': 'Alta972600',
-                'funcao': 'Auxiliar de Instalação'
-            },
-            {
-                'nome': 'FERNANDO SILVA DE SOUZA',
-                'cpf': '005.378.972-59',
-                'data_nascimento': '25/01/1989',
-                'telefone': '16 99278-2701',
-                'email': 'fernandoaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Instalador de Telas'
-            },
-            {
-                'nome': 'FILIPE DELFINO',
-                'cpf': '350.969.688-39',
-                'data_nascimento': '07/05/1987',
-                'telefone': '16 99261-7738',
-                'email': 'filipedelfinoaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Instalador de Telas'
-            },
-            {
-                'nome': 'GABRIEL JACKSON PEIXOTO RIBEIRO',
-                'cpf': '438.515.568-28',
-                'data_nascimento': '08/07/1996',
-                'telefone': '16 99361-7195',
-                'email': 'gabrielaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Instalador de Telas'
-            },
-            {
-                'nome': 'GUSTAVO ADOLFO CASTANEDA CARDENAS',
-                'cpf': '023.066.106-81',
-                'data_nascimento': '23/12/1986',
-                'telefone': '11 96293-9343',
-                'email': 'gustavoaltatelas@gmail.com',
-                'senha': 'Alta972600@',
-                'funcao': 'Instalador de Telas'
-            },
-            {
-                'nome': 'JARDIEL NUNES DA SILVA',
-                'cpf': '070.368.533-36',
-                'data_nascimento': '13/09/2000',
-                'telefone': '16 98191-9551',
-                'email': 'jardielaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Auxiliar de Instalação'
-            },
-            {
-                'nome': 'JUNIEL DE SOUSA',
-                'cpf': '011.619.363-86',
-                'data_nascimento': '07/09/1984',
-                'telefone': '16 99204-7416',
-                'email': 'junielaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Instalador de Telas'
-            },
-            {
-                'nome': 'KAIQUE DE OLIVEIRA SANTOS',
-                'cpf': '435.731.658-85',
-                'data_nascimento': '02/12/1997',
-                'telefone': '16 99447-8913',
-                'email': 'kaiquealtatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Auxiliar de Instalação'
-            },
-            {
-                'nome': 'LEANDRO RODRIGUES DE SOUZA',
-                'cpf': '414.455.308-64',
-                'data_nascimento': '26/07/1987',
-                'telefone': '16 99396-5158',
-                'email': 'leandroaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Instalador de Telas'
-            },
-            {
-                'nome': 'LEONARDO DOUGLAS DE OLIVEIRA CORREA',
-                'cpf': '525.803.638-31',
-                'data_nascimento': '05/03/2003',
-                'telefone': '11 93397-5926',
-                'email': 'leonardoaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Auxiliar de Instalação'
-            },
-            {
-                'nome': 'LUCAS EDUARDO RIBEIRO FRANÇA E SILVA',
-                'cpf': '468.944.148-07',
-                'data_nascimento': '27/10/2006',
-                'telefone': '16 98836-9753',
-                'email': 'lucasaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Menor Aprendiz'
-            },
-            {
-                'nome': 'LUCIANO DE JESUS',
-                'cpf': '264.298.638-16',
-                'data_nascimento': '06/11/1975',
-                'telefone': '16 99754-1563',
-                'email': 'lucianoaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Supervisor de Instalação'
-            },
-            {
-                'nome': 'LUIS HENRIQUE ROCETTI DA SILVA',
-                'cpf': '412.241.338-97',
-                'data_nascimento': '08/03/1992',
-                'telefone': '16 99649-4762',
-                'email': 'luisaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Instalador de Telas'
-            },
-            {
-                'nome': 'MAICON DOUGLAS DOS SANTOS INFORZATO',
-                'cpf': '463.539.228-76',
-                'data_nascimento': '01/05/1993',
-                'telefone': '16 98152-5822',
-                'email': 'maiconaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Instalador de Telas'
-            },
-            {
-                'nome': 'MATHEUS SOUSA COSTA',
-                'cpf': '538.169.808-99',
-                'data_nascimento': '01/12/2001',
-                'telefone': '16 99111-6444',
-                'email': 'matheusaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Auxiliar de Instalação'
-            },
-            {
-                'nome': 'MOEMIA COSTA DE OLIVEIRA',
-                'cpf': '362.026.838-05',
-                'data_nascimento': '05/02/1987',
-                'telefone': '11 96150-8453',
-                'email': 'moemia.costa@altatelas.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Assistente Administrativo'
-            },
-            {
-                'nome': 'PABLO HENRIQUE RIBEIRO FRIZI',
-                'cpf': '584.518.788-57',
-                'data_nascimento': '22/12/2007',
-                'telefone': '16 99449-1102',
-                'email': 'pabloaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Menor Aprendiz'
-            },
-            {
-                'nome': 'PAULO FERREIRA CARDOSO',
-                'cpf': '427.979.418-96',
-                'data_nascimento': '27/10/1997',
-                'telefone': '16 99715-6763',
-                'email': 'pauloaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Instalador de Telas'
-            },
-            {
-                'nome': 'RAFAEL DE SOUZA COSTA',
-                'cpf': '106.957.083-41',
-                'data_nascimento': '09/05/2005',
-                'telefone': '89 9421-1070',
-                'email': 'rafaelaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Menor Aprendiz'
-            },
-            {
-                'nome': 'RODRIGO APARECIDO COELHO PAULISTA',
-                'cpf': '218.937.248-83',
-                'data_nascimento': '02/12/1982',
-                'telefone': '16 99627-3207',
-                'email': 'rodrigoaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Instalador de Telas'
-            },
-            {
-                'nome': 'RONALDO HENRIQUE DO CARMO',
-                'cpf': '342.202.368-21',
-                'data_nascimento': '14/09/1986',
-                'telefone': '16 98846-2058',
-                'email': 'ronaldoaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Instalador de Telas'
-            },
-            {
-                'nome': 'VICTOR HUGO VIANA GARCEZ',
-                'cpf': '384.657.848-76',
-                'data_nascimento': '15/09/2000',
-                'telefone': '16 99307-5592',
-                'email': 'victorhugoaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Auxiliar de Instalação'
-            },
-            {
-                'nome': 'VITOR BRENO DE SOUZA ARAUJO',
-                'cpf': '485.789.938-88',
-                'data_nascimento': '15/09/2001',
-                'telefone': '16 98187-3464',
-                'email': 'vitorbrenoaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Auxiliar de Instalação'
-            },
-            {
-                'nome': 'WAGNER ZAMBONI',
-                'cpf': '286.246.658-17',
-                'data_nascimento': '17/08/1980',
-                'telefone': '16 99722-6712',
-                'email': 'wagneraltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Supervisor de Instalação'
-            },
-            {
-                'nome': 'WENDEL HENRIQUE ANTONIO DA SILVA',
-                'cpf': '504.069.548-95',
-                'data_nascimento': '09/12/1998',
-                'telefone': '16 99166-2527',
-                'email': 'wendelaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Instalador de Telas'
-            },
-            {
-                'nome': 'WILLIAM RODRIGUES DA SILVA',
-                'cpf': '524.429.368-01',
-                'data_nascimento': '16/03/2001',
-                'telefone': '16 99650-8192',
-                'email': 'williamaltatelas@gmail.com',
-                'senha': 'Alta972600$',
-                'funcao': 'Auxiliar de Instalação'
-            }
-        ]
+        # Criar backup do banco antes de modificar
+        db_path = os.path.abspath('certificados.db')
+        backup_dir = os.path.join('backups')
+        os.makedirs(backup_dir, exist_ok=True)
+        backup_name = f"certificados_backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.db"
+        backup_path = os.path.join(backup_dir, backup_name)
+        shutil.copy2(db_path, backup_path)
+        print(f"Backup do DB criado em: {backup_path}")
+    except Exception as e:
+        flash(
+            f'Atenção: não foi possível criar backup do banco: {e}', 'warning')
+        backup_path = None
+
+    try:
+        # Mantemos a lógica de importação existente, mas em transação
+        funcionarios_data = request.form.get('funcionarios_data')
+        # Se a rota for chamada sem payload (uso existente), usar a lista hardcoded
+        if not funcionarios_data:
+            funcionarios_data = [
+                {
+                    'nome': 'ANDRE ROBERTO DOS SANTOS',
+                    'cpf': '313.673.508-08',
+                    'data_nascimento': '12/01/1980',
+                    'telefone': '11 94870-7283',
+                    'email': 'andrealtatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Técnico de Segurança'
+                },
+                {
+                    'nome': 'BRUNO PINHEIRO DE LIMA',
+                    'cpf': '401.201.328-93',
+                    'data_nascimento': '27/04/1990',
+                    'telefone': '11 95273-9404',
+                    'email': 'brunoaltatelas@gmail.com',
+                    'senha': 'Alta972600#',
+                    'funcao': 'Instalador de Telas'
+                },
+                {
+                    'nome': 'CAIO VINICIUS PAES DO NASCIMENTO',
+                    'cpf': '414.038.588-02',
+                    'data_nascimento': '30/05/1991',
+                    'telefone': '11 95487-5236',
+                    'email': '',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Instalador de Telas'
+                },
+                {
+                    'nome': 'CARLOS ALBERTO DOS SANTOS',
+                    'cpf': '288.915.798-90',
+                    'data_nascimento': '21/11/1978',
+                    'telefone': '16 98865-1612',
+                    'email': 'carlosaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Supervisor de Instalação'
+                },
+                {
+                    'nome': 'CLEUTON CLEBER VIEIRA ROMANO',
+                    'cpf': '270.176.758-00',
+                    'data_nascimento': '05/12/1979',
+                    'telefone': '19 990058626',
+                    'email': 'cleutonaltatelas@gmail.com',
+                    'senha': 'Alta972600#',
+                    'funcao': 'Instalador de Telas'
+                },
+                {
+                    'nome': 'DIOGO PEREIRA CARDOSO',
+                    'cpf': '058.224.705-56',
+                    'data_nascimento': '30/12/1991',
+                    'telefone': '16 98103-7258',
+                    'email': 'diogoaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Instalador de Telas'
+                },
+                {
+                    'nome': 'EDERSON GONÇALVES VIEIRA DA SILVA',
+                    'cpf': '495.685.328-97',
+                    'data_nascimento': '10/09/1999',
+                    'telefone': '16 99430-4340',
+                    'email': 'edersongonsalvesaltatelas@gmail.com',
+                    'senha': 'Alta972600',
+                    'funcao': 'Auxiliar de Instalação'
+                },
+                {
+                    'nome': 'ERDESSON QUIRINO DE LIMA',
+                    'cpf': '385.283.058-30',
+                    'data_nascimento': '17/10/1988',
+                    'telefone': '16 98192-4980',
+                    'email': 'erdersonaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Instalador de Telas'
+                },
+                {
+                    'nome': 'EVERTON SAMPAIO MELO DA COSTA',
+                    'cpf': '258.334.658-00',
+                    'data_nascimento': '14/01/1976',
+                    'telefone': '11 96917-5480',
+                    'email': 'evertonaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Supervisor de Instalação'
+                },
+                {
+                    'nome': 'FELIPE ARAUJO DOS SANTOS',
+                    'cpf': '101.876.985-46',
+                    'data_nascimento': '13/03/2003',
+                    'telefone': '16 99292-3212',
+                    'email': 'felipealtatelas@gmail.com',
+                    'senha': 'Alta972600',
+                    'funcao': 'Auxiliar de Instalação'
+                },
+                {
+                    'nome': 'FERNANDO SILVA DE SOUZA',
+                    'cpf': '005.378.972-59',
+                    'data_nascimento': '25/01/1989',
+                    'telefone': '16 99278-2701',
+                    'email': 'fernandoaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Instalador de Telas'
+                },
+                {
+                    'nome': 'FILIPE DELFINO',
+                    'cpf': '350.969.688-39',
+                    'data_nascimento': '07/05/1987',
+                    'telefone': '16 99261-7738',
+                    'email': 'filipedelfinoaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Instalador de Telas'
+                },
+                {
+                    'nome': 'GABRIEL JACKSON PEIXOTO RIBEIRO',
+                    'cpf': '438.515.568-28',
+                    'data_nascimento': '08/07/1996',
+                    'telefone': '16 99361-7195',
+                    'email': 'gabrielaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Instalador de Telas'
+                },
+                {
+                    'nome': 'GUSTAVO ADOLFO CASTANEDA CARDENAS',
+                    'cpf': '023.066.106-81',
+                    'data_nascimento': '23/12/1986',
+                    'telefone': '11 96293-9343',
+                    'email': 'gustavoaltatelas@gmail.com',
+                    'senha': 'Alta972600@',
+                    'funcao': 'Instalador de Telas'
+                },
+                {
+                    'nome': 'JARDIEL NUNES DA SILVA',
+                    'cpf': '070.368.533-36',
+                    'data_nascimento': '13/09/2000',
+                    'telefone': '16 98191-9551',
+                    'email': 'jardielaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Auxiliar de Instalação'
+                },
+                {
+                    'nome': 'JUNIEL DE SOUSA',
+                    'cpf': '011.619.363-86',
+                    'data_nascimento': '07/09/1984',
+                    'telefone': '16 99204-7416',
+                    'email': 'junielaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Instalador de Telas'
+                },
+                {
+                    'nome': 'KAIQUE DE OLIVEIRA SANTOS',
+                    'cpf': '435.731.658-85',
+                    'data_nascimento': '02/12/1997',
+                    'telefone': '16 99447-8913',
+                    'email': 'kaiquealtatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Auxiliar de Instalação'
+                },
+                {
+                    'nome': 'LEANDRO RODRIGUES DE SOUZA',
+                    'cpf': '414.455.308-64',
+                    'data_nascimento': '26/07/1987',
+                    'telefone': '16 99396-5158',
+                    'email': 'leandroaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Instalador de Telas'
+                },
+                {
+                    'nome': 'LEONARDO DOUGLAS DE OLIVEIRA CORREA',
+                    'cpf': '525.803.638-31',
+                    'data_nascimento': '05/03/2003',
+                    'telefone': '11 93397-5926',
+                    'email': 'leonardoaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Auxiliar de Instalação'
+                },
+                {
+                    'nome': 'LUCAS EDUARDO RIBEIRO FRANÇA E SILVA',
+                    'cpf': '468.944.148-07',
+                    'data_nascimento': '27/10/2006',
+                    'telefone': '16 98836-9753',
+                    'email': 'lucasaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Menor Aprendiz'
+                },
+                {
+                    'nome': 'LUCIANO DE JESUS',
+                    'cpf': '264.298.638-16',
+                    'data_nascimento': '06/11/1975',
+                    'telefone': '16 99754-1563',
+                    'email': 'lucianoaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Supervisor de Instalação'
+                },
+                {
+                    'nome': 'LUIS HENRIQUE ROCETTI DA SILVA',
+                    'cpf': '412.241.338-97',
+                    'data_nascimento': '08/03/1992',
+                    'telefone': '16 99649-4762',
+                    'email': 'luisaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Instalador de Telas'
+                },
+                {
+                    'nome': 'MAICON DOUGLAS DOS SANTOS INFORZATO',
+                    'cpf': '463.539.228-76',
+                    'data_nascimento': '01/05/1993',
+                    'telefone': '16 98152-5822',
+                    'email': 'maiconaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Instalador de Telas'
+                },
+                {
+                    'nome': 'MATHEUS SOUSA COSTA',
+                    'cpf': '538.169.808-99',
+                    'data_nascimento': '01/12/2001',
+                    'telefone': '16 99111-6444',
+                    'email': 'matheusaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Auxiliar de Instalação'
+                },
+                {
+                    'nome': 'MOEMIA COSTA DE OLIVEIRA',
+                    'cpf': '362.026.838-05',
+                    'data_nascimento': '05/02/1987',
+                    'telefone': '11 96150-8453',
+                    'email': 'moemia.costa@altatelas.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Assistente Administrativo'
+                },
+                {
+                    'nome': 'PABLO HENRIQUE RIBEIRO FRIZI',
+                    'cpf': '584.518.788-57',
+                    'data_nascimento': '22/12/2007',
+                    'telefone': '16 99449-1102',
+                    'email': 'pabloaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Menor Aprendiz'
+                },
+                {
+                    'nome': 'PAULO FERREIRA CARDOSO',
+                    'cpf': '427.979.418-96',
+                    'data_nascimento': '27/10/1997',
+                    'telefone': '16 99715-6763',
+                    'email': 'pauloaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Instalador de Telas'
+                },
+                {
+                    'nome': 'RAFAEL DE SOUZA COSTA',
+                    'cpf': '106.957.083-41',
+                    'data_nascimento': '09/05/2005',
+                    'telefone': '89 9421-1070',
+                    'email': 'rafaelaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Menor Aprendiz'
+                },
+                {
+                    'nome': 'RODRIGO APARECIDO COELHO PAULISTA',
+                    'cpf': '218.937.248-83',
+                    'data_nascimento': '02/12/1982',
+                    'telefone': '16 99627-3207',
+                    'email': 'rodrigoaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Instalador de Telas'
+                },
+                {
+                    'nome': 'RONALDO HENRIQUE DO CARMO',
+                    'cpf': '342.202.368-21',
+                    'data_nascimento': '14/09/1986',
+                    'telefone': '16 98846-2058',
+                    'email': 'ronaldoaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Instalador de Telas'
+                },
+                {
+                    'nome': 'VICTOR HUGO VIANA GARCEZ',
+                    'cpf': '384.657.848-76',
+                    'data_nascimento': '15/09/2000',
+                    'telefone': '16 99307-5592',
+                    'email': 'victorhugoaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Auxiliar de Instalação'
+                },
+                {
+                    'nome': 'VITOR BRENO DE SOUZA ARAUJO',
+                    'cpf': '485.789.938-88',
+                    'data_nascimento': '15/09/2001',
+                    'telefone': '16 98187-3464',
+                    'email': 'vitorbrenoaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Auxiliar de Instalação'
+                },
+                {
+                    'nome': 'WAGNER ZAMBONI',
+                    'cpf': '286.246.658-17',
+                    'data_nascimento': '17/08/1980',
+                    'telefone': '16 99722-6712',
+                    'email': 'wagneraltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Supervisor de Instalação'
+                },
+                {
+                    'nome': 'WENDEL HENRIQUE ANTONIO DA SILVA',
+                    'cpf': '504.069.548-95',
+                    'data_nascimento': '09/12/1998',
+                    'telefone': '16 99166-2527',
+                    'email': 'wendelaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Instalador de Telas'
+                },
+                {
+                    'nome': 'WILLIAM RODRIGUES DA SILVA',
+                    'cpf': '524.429.368-01',
+                    'data_nascimento': '16/03/2001',
+                    'telefone': '16 99650-8192',
+                    'email': 'williamaltatelas@gmail.com',
+                    'senha': 'Alta972600$',
+                    'funcao': 'Auxiliar de Instalação'
+                }
+            ]
 
         sucessos = 0
         erros = 0
         mensagens_erro = []
 
-        for func_data in funcionarios_data:
-            try:
-                # Verificar se CPF já existe
-                cpf_limpo = re.sub(r'[^0-9]', '', func_data['cpf'])
-                cpf_formatado = f"{cpf_limpo[:3]}.{cpf_limpo[3:6]}.{cpf_limpo[6:9]}-{cpf_limpo[9:11]}"
+        # Iniciar transação
+        try:
+            for func_data in funcionarios_data:
+                try:
+                    # Validar e normalizar CPF
+                    cpf_limpo = re.sub(r'[^0-9]', '', func_data.get('cpf', ''))
+                    if len(cpf_limpo) != 11:
+                        raise ValueError('CPF inválido ou incompleto')
+                    cpf_formatado = f"{cpf_limpo[:3]}.{cpf_limpo[3:6]}.{cpf_limpo[6:9]}-{cpf_limpo[9:11]}"
 
-                # Verificar se funcionário já existe e atualizar
-                funcionario_existente = Funcionario.query.filter_by(
-                    cpf=cpf_formatado).first()
-                if funcionario_existente:
-                    # Atualizar funcionário existente com nova função
-                    funcionario_existente.funcao = func_data.get(
-                        'funcao', 'Instalador de Telas')
-                    funcionario_existente.telefone = func_data['telefone']
-                    funcionario_existente.email = func_data['email'] if func_data['email'] else None
-                    funcionario_existente.senha = func_data['senha']
+                    if not validar_cpf(cpf_formatado):
+                        raise ValueError('CPF com dígitos inválidos')
+
+                    # Converter data de nascimento se fornecida
+                    data_nascimento = None
+                    if func_data.get('data_nascimento'):
+                        try:
+                            data_nascimento = datetime.strptime(
+                                func_data['data_nascimento'], '%d/%m/%Y').date()
+                        except Exception:
+                            data_nascimento = None
+
+                    funcionario_existente = Funcionario.query.filter_by(
+                        cpf=cpf_formatado).first()
+                    if funcionario_existente:
+                        # Atualizar campos permitidos
+                        funcionario_existente.funcao = func_data.get(
+                            'funcao', funcionario_existente.funcao)
+                        funcionario_existente.telefone = func_data.get(
+                            'telefone', funcionario_existente.telefone)
+                        funcionario_existente.email = func_data.get('email') if func_data.get(
+                            'email') else funcionario_existente.email
+                        if func_data.get('senha'):
+                            funcionario_existente.set_password(
+                                func_data['senha'])
+                        sucessos += 1
+                        continue
+
+                    # Criar novo funcionário
+                    funcionario = Funcionario(
+                        nome=func_data.get('nome'),
+                        cpf=cpf_formatado,
+                        data_nascimento=data_nascimento,
+                        telefone=func_data.get('telefone'),
+                        email=func_data.get('email') if func_data.get(
+                            'email') else None,
+                        funcao=func_data.get('funcao', 'Instalador de Telas'),
+                        data_admissao=datetime.now().date()
+                    )
+
+                    if func_data.get('senha'):
+                        funcionario.set_password(func_data['senha'])
+
+                    db.session.add(funcionario)
                     sucessos += 1
-                    continue
 
-                # Converter data de nascimento
-                data_nascimento = datetime.strptime(
-                    func_data['data_nascimento'], '%d/%m/%Y').date()
+                except Exception as e:
+                    erros += 1
+                    mensagens_erro.append(
+                        f"Erro ao processar {func_data.get('nome', '<sem nome>')}: {str(e)}")
 
-                # Verificar se funcionário já existe e atualizar
-                funcionario_existente = Funcionario.query.filter_by(
-                    cpf=cpf_formatado).first()
-                if funcionario_existente:
-                    # Atualizar funcionário existente com nova função
-                    funcionario_existente.funcao = func_data.get(
-                        'funcao', 'Instalador de Telas')
-                    funcionario_existente.telefone = func_data['telefone']
-                    funcionario_existente.email = func_data['email'] if func_data['email'] else None
-                    if func_data['senha']:
-                        funcionario_existente.set_password(func_data['senha'])
-                    sucessos += 1
-                    continue
+            # Se tudo ok, confirmar
+            db.session.commit()
 
-                # Criar funcionário
-                funcionario = Funcionario(
-                    nome=func_data['nome'],
-                    cpf=cpf_formatado,
-                    data_nascimento=data_nascimento,
-                    telefone=func_data['telefone'],
-                    email=func_data['email'] if func_data['email'] else None,
-                    # Usar função específica ou padrão
-                    funcao=func_data.get('funcao', 'Instalador de Telas'),
-                    data_admissao=datetime.now().date()  # Data atual como admissão
-                )
+        except Exception as e:
+            db.session.rollback()
+            # Restaurar backup se criado
+            if backup_path and os.path.exists(backup_path):
+                try:
+                    shutil.copy2(backup_path, db_path)
+                    flash(
+                        'Ocorreu um erro. Banco restaurado a partir do backup.', 'error')
+                except Exception as restore_err:
+                    flash(f'Erro ao restaurar backup: {restore_err}', 'error')
+            raise
 
-                # Define a senha
-                if func_data['senha']:
-                    funcionario.set_password(func_data['senha'])
-
-                db.session.add(funcionario)
-                sucessos += 1
-
-            except Exception as e:
-                erros += 1
-                mensagens_erro.append(
-                    f"Erro ao processar {func_data['nome']}: {str(e)}")
-
-        db.session.commit()
-
-        mensagem = f"Importação concluída! {sucessos} funcionários adicionados"
+        mensagem = f"Importação concluída! {sucessos} funcionários adicionados/atualizados"
         if erros > 0:
             mensagem += f", {erros} erros encontrados"
 
         flash(mensagem, 'success' if erros == 0 else 'warning')
 
         if mensagens_erro:
-            # Mostrar apenas os primeiros 5 erros
-            for msg in mensagens_erro[:5]:
+            for msg in mensagens_erro[:10]:
                 flash(msg, 'error')
 
         return redirect(url_for('funcionarios'))
@@ -1472,6 +1504,59 @@ def importar_funcionarios():
     except Exception as e:
         flash(f'Erro na importação: {str(e)}', 'error')
         return redirect(url_for('funcionarios'))
+
+
+@app.route('/admin/upload_funcionarios', methods=['GET', 'POST'])
+def upload_funcionarios():
+    """Upload seguro de CSV com backup/restauração em caso de falha."""
+    import shutil
+    if request.method == 'POST':
+        if 'csvfile' not in request.files:
+            flash('Nenhum arquivo enviado!', 'error')
+            return render_template('upload_funcionarios.html')
+        file = request.files['csvfile']
+        if file.filename == '':
+            flash('Selecione um arquivo!', 'error')
+            return render_template('upload_funcionarios.html')
+        if file:
+            filename = secure_filename(file.filename)
+            upload_path = os.path.join('static', 'uploads', filename)
+            os.makedirs(os.path.dirname(upload_path), exist_ok=True)
+            file.save(upload_path)
+
+            # Criar backup do DB
+            try:
+                db_path = os.path.abspath('certificados.db')
+                backup_dir = os.path.join('backups')
+                os.makedirs(backup_dir, exist_ok=True)
+                backup_name = f"certificados_backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.db"
+                backup_path = os.path.join(backup_dir, backup_name)
+                shutil.copy2(db_path, backup_path)
+            except Exception as e:
+                flash(
+                    f'Atenção: não foi possível criar backup do banco: {e}', 'warning')
+                backup_path = None
+
+            try:
+                # Chamar função existente que processa CSV
+                atualizar_funcionarios_csv(
+                    upload_path, app, db, Funcionario, validar_cpf)
+                db.session.commit()
+                flash('Funcionários atualizados com sucesso!', 'success')
+            except Exception as e:
+                db.session.rollback()
+                # Restaurar backup caso falhe
+                if backup_path and os.path.exists(backup_path):
+                    try:
+                        shutil.copy2(backup_path, db_path)
+                        flash(
+                            'Ocorreu um erro. Banco restaurado a partir do backup.', 'error')
+                    except Exception as restore_err:
+                        flash(
+                            f'Erro ao restaurar backup: {restore_err}', 'error')
+                flash(f'Erro ao processar arquivo: {e}', 'error')
+            return render_template('upload_funcionarios.html')
+    return render_template('upload_funcionarios.html')
 
 # Inicializar banco de dados
 
@@ -1726,7 +1811,12 @@ def serve_video(filename):
 
 @app.route('/debug/videos')
 def debug_videos():
-    """Debug: listar todos os vídeos disponíveis"""
+    """Debug: listar todos os vídeos disponíveis.
+
+    Retorna JSON com os arquivos na pasta static/videos e informações
+    dos treinamentos no banco (consulta somente leitura). Não altera
+    o banco de dados nem os arquivos existentes.
+    """
     videos_dir = os.path.join('static', 'videos')
     videos = []
 
@@ -1734,81 +1824,31 @@ def debug_videos():
         for filename in os.listdir(videos_dir):
             if filename.lower().endswith(('.mp4', '.avi', '.mov', '.wmv', '.mkv', '.webm')):
                 filepath = os.path.join(videos_dir, filename)
-                size = os.path.getsize(filepath)
+                try:
+                    size = os.path.getsize(filepath)
+                except OSError:
+                    size = 0
                 videos.append({
                     'filename': filename,
                     'size': f"{size / (1024*1024):.1f} MB",
-                    'url': url_for('serve_video', filename=filename)
+                    'path': filepath
                 })
 
-    # Debug dos treinamentos no banco
-    treinamentos = Treinamento.query.all()
-
-    debug_info = {
-        'videos_na_pasta': videos,
-        'treinamentos_no_banco': [
+    # Consultas de leitura no banco (seguras). Se falhar, retornamos lista vazia.
+    try:
+        treinamentos = Treinamento.query.all()
+        treinamentos_info = [
             {
                 'id': t.id,
                 'titulo': t.titulo,
                 'arquivo_video': t.arquivo_video,
-                'existe': os.path.exists(t.arquivo_video) if t.arquivo_video else False
+                'existe': bool(t.arquivo_video and os.path.exists(t.arquivo_video))
             } for t in treinamentos
         ]
-    }
+    except Exception:
+        treinamentos_info = []
 
-    return f"<pre>{str(debug_info)}</pre>"
-
-
-@app.route('/teste-video')
-def teste_video():
-    """Página de teste para reprodução de vídeos"""
-    return render_template('teste_video.html')
-
-
-# ==================== SISTEMA DE AVALIAÇÃO ====================
-
-@app.route('/treinamentos/<int:treinamento_id>/avaliacao')
-def avaliacao_treinamento(treinamento_id):
-    """Página de avaliação de um treinamento específico"""
-    treinamento = Treinamento.query.get_or_404(treinamento_id)
-    funcionario_id = 1  # TEMPORÁRIO - substituir por sessão real
-
-    # Verificar se o funcionário completou o vídeo
-    progresso = ProgressoTreinamento.query.filter_by(
-        funcionario_id=funcionario_id,
-        treinamento_id=treinamento_id
-    ).first()
-
-    if not progresso or not progresso.concluido:
-        flash('Você precisa completar o treinamento antes de fazer a avaliação.', 'warning')
-        return redirect(url_for('assistir_treinamento', treinamento_id=treinamento_id))
-
-    # Buscar avaliação do treinamento
-    avaliacao = Avaliacao.query.filter_by(
-        treinamento_id=treinamento_id, ativo=True).first()
-
-    if not avaliacao:
-        flash('Nenhuma avaliação disponível para este treinamento.', 'info')
-        return redirect(url_for('assistir_treinamento', treinamento_id=treinamento_id))
-
-    # Verificar se já fez a avaliação
-    resultado_existente = ResultadoAvaliacao.query.filter_by(
-        funcionario_id=funcionario_id,
-        avaliacao_id=avaliacao.id
-    ).first()
-
-    if resultado_existente:
-        return redirect(url_for('resultado_avaliacao', resultado_id=resultado_existente.id))
-
-    # Buscar perguntas ordenadas
-    perguntas = PerguntaAvaliacao.query.filter_by(
-        avaliacao_id=avaliacao.id
-    ).order_by(PerguntaAvaliacao.ordem).all()
-
-    return render_template('avaliacao_treinamento.html',
-                           treinamento=treinamento,
-                           avaliacao=avaliacao,
-                           perguntas=perguntas)
+    return jsonify({'videos_na_pasta': videos, 'treinamentos_no_banco': treinamentos_info})
 
 
 @app.route('/treinamentos/<int:treinamento_id>/avaliacao/submeter', methods=['POST'])

@@ -73,3 +73,4 @@ config_local.py
 
 # Pasta de vídeos de treinamento
 static/videos/
+.venv*/\nstatic/uploads/\n*.pyc\n__pycache__/\n
